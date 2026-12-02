@@ -31,23 +31,21 @@ public class AreaAttack : MonoBehaviour
         }
     }
 
-    public void Aim(Vector2 direction)
+    public void Aim(Vector2 direction, bool triggerSwing = true)
     {
-        if (Time.time < nextAttackTime) return;
-        
         direction.Normalize();
 
         transform.localPosition = direction * distanceFromPlayer;
         float angle = MathF.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
 
         transform.localRotation = Quaternion.Euler(0f, 0f, angle);
-        Swing();
-
-        nextAttackTime = Time.time + attackCooldown;
+        if (triggerSwing) Swing();
     }
 
     public void Swing()
     {
+        if (Time.time < nextAttackTime) return;
+        nextAttackTime = Time.time + attackCooldown;
         StopAllCoroutines();
         StartCoroutine(SwingRoutine());
     }

@@ -8,6 +8,7 @@ public class PlayerAttack : MonoBehaviour
 
     private InputSystem_Actions inputActions;
     private Animator animator;
+    private bool isAttacking = false;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
@@ -33,13 +34,14 @@ public class PlayerAttack : MonoBehaviour
 
     void OnAttackPerformed(InputAction.CallbackContext ctx)
     {
-        if (attack == null || gameCamera == null) return;
+        if (isAttacking || attack == null || gameCamera == null) return;
 
         Vector2 mouseScreenPos = Mouse.current.position.ReadValue();
         Vector3 mouseWorldPos = gameCamera.ScreenToWorldPoint(mouseScreenPos);
 
         Vector2 direction = (Vector2)mouseWorldPos - (Vector2)transform.position;
-        attack.Aim(direction);
+        attack.Aim(direction, false);
+        isAttacking = true;
 
         Debug.Log("Atacando! Animator  " + animator);
         if (animator != null)
@@ -49,5 +51,17 @@ public class PlayerAttack : MonoBehaviour
             animator.SetFloat("MoveY", dir.y);
             animator.SetTrigger("Attacking");
         }
+    }
+
+    public void OnAttackImpact()
+    {
+        Debug.Log("OnAttackImpact called");
+        if (attack != null) attack.Swing();
+    }
+
+    public void OnAttackFinished()
+    {
+        Debug.Log("OnAttackFinished called");
+        isAttacking = false;
     }
 }
