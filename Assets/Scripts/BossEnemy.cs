@@ -1,9 +1,15 @@
 using UnityEngine;
+using System.Collections;
 
 public class BossEnemy : MonoBehaviour
 {
-    private enum State {Patrol, Wait, Chase, Return}
-    private State currentState = State.Wait;
+    private enum State {Idle, Patrol, Wait, Chase, Return, Attack, HeavyAttack, Panic, Death}
+    private State currentState = State.Idle;
+
+    [Header("Stats")]
+    public int maxHealth = 200;
+    private int currentHealth;
+    private bool hasPanicked = false;
 
     [Header("Route")]
     public Transform [] waypoints;
@@ -15,6 +21,8 @@ public class BossEnemy : MonoBehaviour
     public float returnSpeed = 2.5f;
     public float arrivalRadius = 0.15f;
     public float stopChaseDistance = 0.5f;
+    public float hurtReturnSpeed = 6f;
+    private float activeReturnSpeed;
 
     [Header("Wait")]
     public float waitTime = 2f;
@@ -24,6 +32,25 @@ public class BossEnemy : MonoBehaviour
     public float detectionRadius = 6f;
     public float loseRadius = 10f;
     public LayerMask playerLayer;
+    public float roomDetectionRadius = 12f; // Al iniciar batalla, cambiar camara al confiner del jefe
+
+    [Header("Basic Attack")]
+    public int basicAttackDamage = 10;
+    public float basicAttackRange = 2f;
+    public float basicAttackCooldown = 3f;
+    private float basicAttackTimer = 0f;
+
+    [Header("Heavy Attack")]
+    public int heavyAttackDamage = 30;
+    public float heavyAttackCooldown = 10f;
+    public float heavyAttackAirTime = 2f;
+    public float heavyAttackHitRadius = 3f;
+    private float heavyAttackTimer = 0f;
+
+    [Header("Panic")]
+    public float panicDuration = 10f;
+    public int panicTouchDamage = 10;
+    private float panicTimer = 0f;
 
     [Header("Damage")]
     public int damageAmount = 1;
@@ -37,6 +64,7 @@ public class BossEnemy : MonoBehaviour
     private Transform playerTarget;
     private Rigidbody2D rb;
     private SpriteRenderer sr;
+    private Animator animator;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
